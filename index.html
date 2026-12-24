@@ -26,15 +26,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 12px 72px;
+      padding: 0 0 72px;
     }
 
     /* إطار الدعوة */
     .invite-shell {
       width: 100%;
-      max-width: 440px;
+      max-width: 520px;
       background: linear-gradient(180deg, var(--maroon), var(--maroon-dark));
-      border-radius: 22px;
+      border-radius: 0;
       box-shadow: 0 24px 60px rgba(0,0,0,0.45);
       overflow: hidden;
       border: 1px solid rgba(217,179,108,0.35);
@@ -49,7 +49,8 @@
 
     /* غلاف الصورة التفاعلي */
     .cover {
-      padding: 14px;
+      padding: 0;
+      min-height: 100svh;
       background: #14080a;
       display: flex;
       flex-direction: column;
@@ -70,18 +71,19 @@
       padding: 0;
       background: transparent;
       cursor: pointer;
-      border-radius: 14px;
+      border-radius: 0;
       overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      height: 100svh;
     }
     .cover-trigger img {
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
     .cover-hint {
       position: absolute;
-      bottom: 14px;
+      bottom: 34px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(44, 6, 12, 0.86);
@@ -125,7 +127,7 @@
       font-family: 'Amiri', serif;
       font-size: 28px;
       color: var(--gold);
-      margin-bottom: 14px;
+      margin-bottom: 34px;
     }
     .stamp {
       display: inline-block;
@@ -142,7 +144,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 34px;
       font-size: 15px;
       line-height: 1.65;
     }
@@ -339,7 +341,7 @@
 
       <!-- بطاقة الدعوة ومراسم الزفاف -->
       <section class="section">
-        <h2 class="section-title">🥂 مراسم الزفاف</h2>
+        <h2 class="section-title">🤝 بكل الحب ندعوكم</h2>
         <div class="paper">
           <div class="families-grid">
             <div class="family-col">
