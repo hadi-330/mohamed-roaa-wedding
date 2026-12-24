@@ -99,6 +99,34 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
 
+
+    /* حركة فتح الغلاف: الفيونكة تقع والغلاف يتقطع نصين */
+    .cover.opened { opacity: 1; transform: none; }
+    .cover-half {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background-image: url('assets/cover.jpg');
+      background-size: 100% 100%; background-position: center;
+      transition: transform 1.15s cubic-bezier(.55,.06,.35,1) .38s, opacity .5s ease 1.15s;
+    }
+    .cover-half.right { clip-path: inset(0 0 0 50%); }
+    .cover-half.left { clip-path: inset(0 50% 0 0); }
+    .cover.opened .cover-half { opacity: 1; }
+    .cover.opened .cover-half.right { transform: translateX(112%) rotate(5deg); opacity: 0; }
+    .cover.opened .cover-half.left { transform: translateX(-112%) rotate(-5deg); opacity: 0; }
+    .cover.opened .cover-trigger > img { opacity: 0; }
+    .cover.opened .cover-hint { opacity: 0; }
+    .falling-bow {
+      position: absolute; top: 54%; left: 50%; transform: translate(-50%,-50%);
+      font-size: 92px; line-height: 1; opacity: 0; pointer-events: none; z-index: 5;
+      filter: hue-rotate(-32deg) saturate(1.6) brightness(.72) drop-shadow(0 14px 18px rgba(0,0,0,.45));
+    }
+    .cover.opened .falling-bow { opacity: 1; animation: bowFall 1.05s cubic-bezier(.5,.05,.7,.4) forwards; }
+    @keyframes bowFall {
+      0% { transform: translate(-50%,-50%) rotate(0deg); opacity: 1; }
+      35% { transform: translate(-46%,-18%) rotate(-14deg); opacity: 1; }
+      100% { transform: translate(-38%,58vh) rotate(48deg); opacity: 0; }
+    }
+
     /* إخفاء بقية الدعوة حتى فتح الغلاف */
     .invite-body { display: none; }
     .invite-body.visible { display: block; }
@@ -325,6 +353,9 @@
     <section class="section cover" id="coverSection">
       <button class="cover-trigger" type="button" onclick="openInvite()" aria-label="افتح الدعوة">
         <img src="assets/cover.jpg" alt="غلاف دعوة زفاف" />
+        <span class="cover-half right"></span>
+        <span class="cover-half left"></span>
+        <span class="falling-bow">🎀</span>
         <span class="cover-hint">اضغط لفتح الدعوة</span>
       </button>
     </section>
@@ -476,11 +507,11 @@
       const body = document.getElementById('inviteBody');
       cover.classList.add('opened');
       startMusic();
+      setTimeout(() => { body.classList.add('visible'); }, 850);
       setTimeout(() => {
         cover.classList.add('hidden');
-        body.classList.add('visible');
         document.getElementById('verse').scrollIntoView({ behavior: 'smooth' });
-      }, 450);
+      }, 1600);
     }
 
     document.addEventListener('pointerdown', () => {
