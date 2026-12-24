@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دعوة زفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #2f48c4;
+      --maroon: #4a0d16;
+      --maroon-dark: #2c060c;
+      --crimson: #8f1d2c;
+      --gold: #d9b36c;
+      --cream: #f5ecd8;
+      --ink: #2a1816;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #3b57e0, var(--bg-outer));
+      min-height: 100vh;
+      font-family: 'Cairo', sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px 72px;
+    }
+
+    /* إطار الدعوة */
+    .invite-shell {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, var(--maroon), var(--maroon-dark));
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      overflow: hidden;
+      border: 1px solid rgba(217,179,108,0.35);
+    }
+    .section {
+      padding: 28px 22px;
+      border-bottom: 1px solid rgba(217,179,108,0.18);
+      text-align: center;
+      position: relative;
+    }
+    .section:last-child { border-bottom: none; }
+
+    /* غلاف الصورة التفاعلي */
+    .cover {
+      padding: 14px;
+      background: #14080a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .cover.opened {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+    .cover.hidden { display: none; }
+    .cover-trigger {
+      position: relative;
+      width: 100%;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    }
+    .cover-trigger img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .cover-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(44, 6, 12, 0.86);
+      color: var(--cream);
+      border: 1px solid rgba(217, 179, 108, 0.7);
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+
+    /* إخفاء بقية الدعوة حتى فتح الغلاف */
+    .invite-body { display: none; }
+    .invite-body.visible { display: block; }
+
+    .btn-gold {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #e5c37d, #b5893d);
+      color: #26060b;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .paper {
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 24px 18px;
+      box-shadow: inset 0 0 0 1px rgba(143,29,44,0.22), 0 10px 24px rgba(0,0,0,0.25);
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      line-height: 1.85;
+    }
+    .section-title {
+      font-family: 'Amiri', serif;
+      font-size: 28px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .stamp {
+      display: inline-block;
+      border: 2px dashed var(--crimson);
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-weight: 700;
+      color: var(--crimson);
+    }
+
+    /* أعمدة الأسر */
+    .families-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .family-col {
+      background: rgba(143, 29, 44, 0.05);
+      border: 1px solid rgba(143, 29, 44, 0.16);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+    .family-label {
+      color: var(--crimson);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    /* التقويم */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      background: var(--cream);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .cal-cell { padding: 7px 0; border-radius: 8px; }
+    .cal-day-active {
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
+    /* معرض الصور: سحب ودوران */
+    .carousel-stage {
+      position: relative;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .carousel-card {
+      position: absolute;
+      width: 225px;
+      height: 195px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      transition: transform 0.45s cubic-bezier(.22,.61,.36,1), opacity 0.45s ease;
+      cursor: pointer;
+    }
+    .carousel-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carousel-card.is-center {
+      transform: translateX(0) rotate(0deg) scale(1);
+      opacity: 1;
+      z-index: 3;
+    }
+    .carousel-card.is-prev {
+      transform: translateX(130px) rotate(11deg) scale(0.82);
+      opacity: 0.65;
+      z-index: 2;
+    }
+    .carousel-card.is-next {
+      transform: translateX(-130px) rotate(-11deg) scale(0.82);
+      opacity: 0.65;
+      z-index: 2;
+    }
+    .carousel-card.is-back {
+      transform: translateX(0) rotate(0deg) scale(0.68);
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .carousel-btn {
+      background: rgba(245, 236, 216, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(217, 179, 108, 0.55);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .carousel-dots { display: flex; gap: 7px; }
+    .c-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      border: none; background: rgba(217, 179, 108, 0.35); cursor: pointer;
+    }
+    .c-dot.active { background: var(--gold); transform: scale(1.25); }
+
+    /* الخط الزمني */
+    .timeline { display: flex; flex-direction: column; gap: 10px; text-align: right; }
+    .tl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border-right: 3px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--cream);
+    }
+
+    .actions-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbb692;
+      font-family: inherit;
+      margin-bottom: 10px;
+      background: #fffdf8;
+    }
+
+    /* مودال RSVP و Lightbox */
+    .modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--cream);
+      color: var(--ink);
+      width: 100%; max-width: 390px;
+      border-radius: 16px;
+      padding: 22px;
+      position: relative;
+    }
+    .close-x {
+      position: absolute; top: 10px; left: 12px;
+      background: none; border: none; font-size: 22px; cursor: pointer;
+    }
+    .lightbox-img { max-width: 92vw; max-height: 82vh; border-radius: 14px; border: 2px solid var(--gold); }
+    .toast {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--gold);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ملف الموسيقى يشتغل تلقائياً عند فتح الدعوة -->
+  <audio id="bgMusic" src="assets/music.mp3" loop preload="auto"></audio>
+
+  <main class="invite-shell" id="top">
+    <!-- الغلاف: الصورة المرفوعة فقط، والضغط عليها يفتح الدعوة -->
+    <section class="section cover" id="coverSection">
+      <button class="cover-trigger" type="button" onclick="openInvite()" aria-label="افتح الدعوة">
+        <img src="assets/cover.jpg" alt="غلاف دعوة زفاف" />
+        <span class="cover-hint">اضغط لفتح الدعوة</span>
+      </button>
+    </section>
+
+    <div class="invite-body" id="inviteBody">
+      <!-- الآية -->
+      <section class="section" id="verse">
+        <div class="paper">
+          <div style="font-size:20px; margin-bottom:6px;">🕊️ ✨ 🕊️</div>
+          <p>﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ﴾</p>
+          <hr style="margin:14px 0; border:none; border-top:1px dashed rgba(0,0,0,0.2);">
+          <p style="font-size:18px;">بارك الله لكما وبارك عليكما وجمع بينكما في خير</p>
+        </div>
+      </section>
+
+      <!-- بطاقة الدعوة ومراسم الزفاف -->
+      <section class="section">
+        <h2 class="section-title">🥂 مراسم الزفاف</h2>
+        <div class="paper">
+          <div class="families-grid">
+            <div class="family-col">
+              <div class="family-label">يتشرف</div>
+              <div>آل/السيد ابوزيد شمس الدين</div>
+              <div>وآل/عبدالمجيد الحكيم</div>
+            </div>
+            <div class="family-col">
+              <div class="family-label">يتشرف</div>
+              <div>آل/محمد الامين محمد الحسن</div>
+              <div>وآل/عوض الله الفضل</div>
+            </div>
+          </div>
+          <p style="font-size:16px;">بكل الحب والامتنان، نتشرف بدعوتكم لحضور حفل زفاف <strong>دكتور محمد ودكتورة رؤى</strong>. حضوركم يزيد فرحتنا بهجة وسرورًا، فكونوا معنا لنحتفل معًا بأجمل لحظات العمر.</p>
+          <div class="stamp">20 يناير 2027 • الساعة 7:00 م</div>
+        </div>
+      </section>
+
+      <!-- المكان -->
+      <section class="section">
+        <h2 class="section-title">🏛️ مكان الحفل</h2>
+        <div class="paper">
+          <p style="font-weight:700; color:var(--crimson);">قاعة ألماسة</p>
+          <p style="font-size:16px;">نادي الإعلاميين، طريق الواحات، أمام مول مصر، مدينة 6 أكتوبر، الجيزة</p>
+          <div class="actions-row">
+            <a class="btn-gold" style="text-decoration:none;" target="_blank" rel="noopener"
+               href="https://www.google.com/maps/search/?api=1&query=قاعة+ألماسة+نادي+الإعلاميين+طريق+الواحات+مدينة+6+أكتوبر+الجيزة">الاتجاهات</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- التقويم وحفل الاستقبال -->
+      <section class="section">
+        <h2 class="section-title">📅 يناير 2027</h2>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div class="actions-row">
+          <button class="btn-outline" onclick="downloadICS()">أضف إلى التقويم</button>
+          <button class="btn-gold" onclick="openRSVP()">تأكيد الحضور</button>
+        </div>
+        <div class="toast" id="calMsg"></div>
+      </section>
+
+      <!-- معرض الصور: سحب ودوران -->
+      <section class="section">
+        <h2 class="section-title">💐 معرض الصور</h2>
+        <div class="carousel-stage" id="carouselStage">
+          <div class="carousel-card" data-idx="0" onclick="handleCardClick(0)">
+            <img src="assets/hall1.jpg" alt="قاعة ألماسة من الداخل" />
+          </div>
+          <div class="carousel-card" data-idx="1" onclick="handleCardClick(1)">
+            <img src="assets/hall2.jpg" alt="ممر قاعة ألماسة" />
+          </div>
+          <div class="carousel-card" data-idx="2" onclick="handleCardClick(2)">
+            <img src="assets/hall3.jpg" alt="واجهة قاعة ألماسة" />
+          </div>
+          <div class="carousel-card" data-idx="3" onclick="handleCardClick(3)">
+            <img src="assets/hall4.jpg" alt="تنسيق طاولات قاعة ألماسة" />
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-btn" onclick="moveSlide(1)" aria-label="التالي">›</button>
+          <div class="carousel-dots" id="carouselDots"></div>
+          <button class="carousel-btn" onclick="moveSlide(-1)" aria-label="السابق">‹</button>
+        </div>
+      </section>
+
+      <!-- برنامج الحفل -->
+      <section class="section">
+        <h2 class="section-title">🎶 برنامج الحفل</h2>
+        <div class="timeline">
+          <div class="tl-item"><span>استقبال المعازيم</span><strong>7:00 مساءً</strong></div>
+          <div class="tl-item"><span>زفة العروس</span><strong>8:30 مساءً</strong></div>
+          <div class="tl-item"><span>العشاء</span><strong>9:00 مساءً</strong></div>
+          <div class="tl-item"><span>الجرتق</span><strong>10:00 مساءً</strong></div>
+          <div class="tl-item"><span>انتهاء الحفل</span><strong>11:00 مساءً</strong></div>
+        </div>
+      </section>
+
+      <!-- دفتر التهاني -->
+      <section class="section">
+        <h2 class="section-title">💌 اكتب أمنية للعروسين</h2>
+        <div class="paper" style="text-align:right;">
+          <input id="wishName" type="text" placeholder="اكتب اسمك..." />
+          <textarea id="wishText" rows="3" placeholder="اكتب تهنئتك..."></textarea>
+          <button class="btn-gold" style="width:100%; margin-top:0;" onclick="sendWish()">إرسال التهنئة عبر واتساب</button>
+        </div>
+      </section>
+
+      <!-- الختام -->
+      <section class="section" style="color:var(--cream);">
+        <div style="font-size:22px; margin-bottom:6px;">🌹 💍 🌹</div>
+        <p style="font-family:'Amiri',serif; font-size:24px; color:var(--gold);">بَارَكَ اللهُ لَهُمَا، وَبَارَكَ عَلَيْهِمَا، وَجَمَعَ بَيْنَهُمَا فِي خَيْرٍ</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- نافذة RSVP -->
+  <div class="modal" id="rsvpModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeRSVP()">×</button>
+      <h3 style="margin-bottom:12px; color:var(--crimson);">تأكيد الحضور</h3>
+      <form onsubmit="submitRSVP(event)">
+        <input id="rsvpName" type="text" required placeholder="الاسم الكامل" />
+        <select id="rsvpStatus">
+          <option value="نعم، سأحضر">نعم، سأحضر</option>
+          <option value="أعتذر، لن أستطيع">أعتذر، لن أستطيع</option>
+        </select>
+        <input id="rsvpCount" type="number" min="0" max="20" value="1" placeholder="عدد الأشخاص" />
+        <textarea id="rsvpNote" rows="2" placeholder="رسالة للعروسين (اختياري)"></textarea>
+        <button class="btn-gold" style="width:100%; margin-top:0;" type="submit">إرسال عبر واتساب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الصور -->
+  <div class="modal" id="lightboxModal" onclick="this.classList.remove('open')">
+    <img class="lightbox-img" id="lightboxImg" alt="معاينة الصورة" />
+  </div>
+
+  <script>
+    const WA_NUMBER = '201015103463';
+    const bgMusic = document.getElementById('bgMusic');
+    bgMusic.volume = 0.6;
+
+    function startMusic() {
+      bgMusic.play().catch(() => {});
+    }
+
+    function openInvite() {
+      const cover = document.getElementById('coverSection');
+      const body = document.getElementById('inviteBody');
+      cover.classList.add('opened');
+      startMusic();
+      setTimeout(() => {
+        cover.classList.add('hidden');
+        body.classList.add('visible');
+        document.getElementById('verse').scrollIntoView({ behavior: 'smooth' });
+      }, 450);
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (document.getElementById('inviteBody').classList.contains('visible') && bgMusic.paused) {
+        startMusic();
+      }
+    }, { once: true });
+
+    // بناء تقويم يناير 2027 (يبدأ بالسبت)
+    const cal = document.getElementById('calendarGrid');
+    ['س','ح','ن','ث','ر','خ','ج'].forEach(d => {
+      const el = document.createElement('div');
+      el.textContent = d;
+      el.style.fontWeight = '700';
+      cal.appendChild(el);
+    });
+    for (let i = 0; i < 6; i++) cal.appendChild(document.createElement('div'));
+    for (let day = 1; day <= 31; day++) {
+      const el = document.createElement('div');
+      el.className = 'cal-cell' + (day === 20 ? ' cal-day-active' : '');
+      el.textContent = day;
+      cal.appendChild(el);
+    }
+
+    // كاروسيل معرض الصور بالسحب والدوران
+    const cards = Array.from(document.querySelectorAll('.carousel-card'));
+    const dotsBox = document.getElementById('carouselDots');
+    let activeIdx = 0;
+
+    cards.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'c-dot';
+      dot.onclick = () => setSlide(i);
+      dotsBox.appendChild(dot);
+    });
+
+    function renderCarousel() {
+      const total = cards.length;
+      const dots = dotsBox.querySelectorAll('.c-dot');
+      cards.forEach((card, i) => {
+        card.className = 'carousel-card';
+        if (i === activeIdx) card.classList.add('is-center');
+        else if (i === (activeIdx - 1 + total) % total) card.classList.add('is-prev');
+        else if (i === (activeIdx + 1) % total) card.classList.add('is-next');
+        else card.classList.add('is-back');
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+    }
+
+    function setSlide(i) {
+      activeIdx = (i + cards.length) % cards.length;
+      renderCarousel();
+    }
+
+    function moveSlide(step) {
+      setSlide(activeIdx + step);
+    }
+
+    function handleCardClick(i) {
+      if (i === activeIdx) {
+        openLightbox(cards[i].querySelector('img').src);
+      } else {
+        setSlide(i);
+      }
+    }
+
+    const stage = document.getElementById('carouselStage');
+    let dragStartX = 0;
+    stage.addEventListener('pointerdown', (e) => { dragStartX = e.clientX; });
+    stage.addEventListener('pointerup', (e) => {
+      const diff = e.clientX - dragStartX;
+      if (Math.abs(diff) > 35) moveSlide(diff > 0 ? -1 : 1);
+    });
+    renderCarousel();
+
+    function openRSVP() { document.getElementById('rsvpModal').classList.add('open'); }
+    function closeRSVP() { document.getElementById('rsvpModal').classList.remove('open'); }
+    function submitRSVP(e) {
+      e.preventDefault();
+      const name = document.getElementById('rsvpName').value.trim();
+      const status = document.getElementById('rsvpStatus').value;
+      const count = document.getElementById('rsvpCount').value;
+      const note = document.getElementById('rsvpNote').value.trim();
+      const msg = `تأكيد حضور لحفل الزفاف\nالاسم: ${name}\nالحالة: ${status}\nعدد الأشخاص: ${count}` + (note ? `\nملاحظة: ${note}` : '');
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+      closeRSVP();
+    }
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+    function sendWish() {
+      const name = document.getElementById('wishName').value.trim() || 'ضيف كريم';
+      const text = document.getElementById('wishText').value.trim();
+      if (!text) return;
+      const msg = `تهنئة زفاف من: ${name}\n${text}`;
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+    function downloadICS() {
+      const ics = [
+        'BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',
+        'DTSTART:20270120T190000','DTEND:20270120T230000',
+        'SUMMARY:حفل زفاف دكتور محمد ودكتورة رؤى',
+        'LOCATION:قاعة ألماسة، نادي الإعلاميين، طريق الواحات، أمام مول مصر، مدينة 6 أكتوبر، الجيزة',
+        'END:VEVENT','END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'wedding-2027.ics'; a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('calMsg').textContent = 'تم تنزيل ملف التقويم (.ics)';
+    }
+  </script>
+</body>
+</html>
