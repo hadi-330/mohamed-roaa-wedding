@@ -115,16 +115,20 @@
     .cover.opened .cover-half.left { transform: translateX(-112%) rotate(-5deg); opacity: 0; }
     .cover.opened .cover-trigger > img { opacity: 0; }
     .cover.opened .cover-hint { opacity: 0; }
-    .falling-bow {
-      position: absolute; top: 54%; left: 50%; transform: translate(-50%,-50%);
-      font-size: 92px; line-height: 1; opacity: 0; pointer-events: none; z-index: 5;
-      filter: hue-rotate(-32deg) saturate(1.6) brightness(.72) drop-shadow(0 14px 18px rgba(0,0,0,.45));
+
+
+    /* قلوب وورد متساقطة تملأ الشاشة عند الفتح */
+    .hearts-rain { position: fixed; inset: 0; z-index: 120; pointer-events: none; overflow: hidden; }
+    .hearts-rain img {
+      position: absolute; top: -18vh; opacity: 0;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,.45));
+      animation: heartsFall linear forwards;
     }
-    .cover.opened .falling-bow { opacity: 1; animation: bowFall 1.05s cubic-bezier(.5,.05,.7,.4) forwards; }
-    @keyframes bowFall {
-      0% { transform: translate(-50%,-50%) rotate(0deg); opacity: 1; }
-      35% { transform: translate(-46%,-18%) rotate(-14deg); opacity: 1; }
-      100% { transform: translate(-38%,58vh) rotate(48deg); opacity: 0; }
+    @keyframes heartsFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(125vh) rotate(55deg); opacity: 0; }
     }
 
     /* إخفاء بقية الدعوة حتى فتح الغلاف */
@@ -355,7 +359,6 @@
         <img src="assets/cover.jpg" alt="غلاف دعوة زفاف" />
         <span class="cover-half right"></span>
         <span class="cover-half left"></span>
-        <span class="falling-bow">🎀</span>
         <span class="cover-hint">اضغط لفتح الدعوة</span>
       </button>
     </section>
@@ -506,6 +509,22 @@
       const cover = document.getElementById('coverSection');
       const body = document.getElementById('inviteBody');
       cover.classList.add('opened');
+      // مطر قلوب وورد يملأ الشاشة
+      const rain = document.createElement('div');
+      rain.className = 'hearts-rain';
+      for (let i = 0; i < 26; i++) {
+        const im = document.createElement('img');
+        im.src = 'assets/hearts.png';
+        im.alt = '';
+        im.style.left = (Math.random() * 92) + 'vw';
+        im.style.width = (46 + Math.random() * 92) + 'px';
+        im.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
+        im.style.animationDelay = (Math.random() * 0.9) + 's';
+        rain.appendChild(im);
+      }
+      document.body.appendChild(rain);
+      setTimeout(() => rain.remove(), 6500);
+
       startMusic();
       setTimeout(() => { body.classList.add('visible'); }, 850);
       setTimeout(() => {
